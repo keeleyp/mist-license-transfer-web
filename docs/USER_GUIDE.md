@@ -87,6 +87,27 @@ here. Ask someone with access to that org to check them.
 Click **Refresh** (bottom right) or reload the page at any time to re-read
 everything from Mist.
 
+**Filtering and sorting**
+
+With a few hundred subscriptions, use the filter boxes under each table's
+column headings to narrow the list down:
+
+| Filter | Columns | How it works |
+|---|---|---|
+| Text box (*contains…*) | Subscription ID, Start, End | Shows rows containing what you type, e.g. `0105` or `2028`. Not case-sensitive. |
+| Drop-down | Sub type, Status, Dest org | Pick one value. Each option shows how many rows have it, e.g. `SUB-MAN (90)`. |
+| Number box (*≥ min*) | Total, Avail | Shows rows with at least that many units. |
+
+- Filters combine: e.g. **Sub type** `SUB-EX24` + **Avail** `100` + **End**
+  `2029` shows only EX24 subscriptions ending in 2029 with 100 or more units
+  free.
+- Above each table, *Showing X of Y* tells you how many rows match.
+- Click a column heading with ↕ to sort by it; click again to reverse.
+- **Clear filters** resets the filters and sorting for that table.
+- Filters are remembered while the browser tab stays open, so they're still
+  there after a move, a return or a refresh. They only change what you see:
+  every row is still re-checked against Mist when you confirm.
+
 ## 4. Moving licenses to another org
 
 1. Check the **Destination organization** is the org you want — change it
@@ -192,6 +213,7 @@ minutes. If you've forgotten your password, ask the admin to set a new one.
 | Try without changing anything | **Switch to dry-run**, then move/return as normal |
 | Use a different set of orgs | **Change config** (top bar) |
 | See the latest from Mist | **Refresh** or reload the page |
+| Find a subscription in a long list | Type in the filter boxes under the column headings |
 | Finish | **Sign out** |
 
 The app keeps an activity log that the admin can check on the server. It

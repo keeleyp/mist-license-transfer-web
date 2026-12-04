@@ -52,10 +52,16 @@
   <h2>Licenses available to move to {{ s.dest_name or s.dest_id }}</h2>
   {% if s.licenses %}
   <div class="scroll">
-  <table>
+  <table class="filterable" data-key="{{ config_name }}:{{ cfg.source_org_id }}:licenses">
     <thead><tr>
-      <th>Subscription ID</th><th>Sub type</th><th class="num">Total</th><th class="num">Avail</th>
-      <th>Start</th><th>End</th><th>Status</th><th>Move</th>
+      <th data-filter="text" data-sort="text">Subscription ID</th>
+      <th data-filter="select" data-sort="text">Sub type</th>
+      <th class="num" data-filter="min" data-sort="num">Total</th>
+      <th class="num" data-filter="min" data-sort="num">Avail</th>
+      <th data-filter="text" data-sort="text">Start</th>
+      <th data-filter="text" data-sort="text">End</th>
+      <th data-filter="select" data-sort="text">Status</th>
+      <th>Move</th>
     </tr></thead>
     <tbody>
     {% for l in s.licenses %}
@@ -87,9 +93,15 @@
   <h2>Previous moves out (can be returned)</h2>
   {% if s.known_amendments or (s.unknown_amendments and cfg.allow_unknown_org_returns) %}
   <div class="scroll">
-  <table>
+  <table class="filterable" data-key="{{ config_name }}:{{ cfg.source_org_id }}:moves">
     <thead><tr>
-      <th>Subscription ID</th><th>Sub type</th><th class="num">Qty</th><th>Start</th><th>End</th><th>Dest org</th><th>Return</th>
+      <th data-filter="text" data-sort="text">Subscription ID</th>
+      <th data-filter="select" data-sort="text">Sub type</th>
+      <th class="num" data-sort="num">Qty</th>
+      <th data-filter="text" data-sort="text">Start</th>
+      <th data-filter="text" data-sort="text">End</th>
+      <th data-filter="select" data-sort="text">Dest org</th>
+      <th>Return</th>
     </tr></thead>
     <tbody>
     {% for a in s.known_amendments %}
@@ -111,7 +123,7 @@
       <tr class="unknown">
         <td class="mono">{{ a.subscription_id }}</td><td>{{ a.type }}</td><td class="num">{{ a.quantity }}</td>
         <td>{{ fmt_date(a.start_time) }}</td><td>{{ fmt_date(a.end_time) }}</td>
-        <td><span class="status unknown">Unknown org</span> <span class="mono">{{ a.dst_org_id }}</span></td>
+        <td data-value="Unknown org"><span class="status unknown">Unknown org</span> <span class="mono">{{ a.dst_org_id }}</span></td>
         <td>
           <form method="post" action="{{ url_for('return_confirm') }}" class="inline">
             <input type="hidden" name="csrf" value="{{ csrf }}">
@@ -133,8 +145,15 @@
   <h3 class="muted">Moved out to orgs this API token can't access</h3>
   <p class="muted small">Shown for information &mdash; these can't be returned here.</p>
   <div class="scroll">
-  <table class="dim">
-    <thead><tr><th>Subscription ID</th><th>Sub type</th><th class="num">Qty</th><th>Start</th><th>End</th><th>Dest org ID</th></tr></thead>
+  <table class="dim filterable" data-key="{{ config_name }}:{{ cfg.source_org_id }}:unknown">
+    <thead><tr>
+      <th data-filter="text" data-sort="text">Subscription ID</th>
+      <th data-filter="select" data-sort="text">Sub type</th>
+      <th class="num" data-sort="num">Qty</th>
+      <th data-filter="text" data-sort="text">Start</th>
+      <th data-filter="text" data-sort="text">End</th>
+      <th data-filter="text" data-sort="text">Dest org ID</th>
+    </tr></thead>
     <tbody>
     {% for a in s.unknown_amendments %}
       <tr>
@@ -149,4 +168,5 @@
 </section>
 {% endif %}
 <p class="right"><a href="{{ url_for('index') }}">Refresh</a></p>
+<script src="{{ url_for('static', filename='tables.js') }}"></script>
 {% endblock %}

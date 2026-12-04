@@ -12,6 +12,8 @@ and be used from any browser on your network.
   **Total**, **Avail** and **Status** (Active / Not Started).
 - **Move** a quantity (up to Avail) to the destination, or **Return** a
   previous move. Both go through a confirmation page first.
+- Filter and sort each column of the license and move tables, so a list of
+  a few hundred subscriptions stays easy to work with.
 - Dry-run mode walks through the same steps but never changes anything.
 - An activity log records who signed in, from which IP address, and what
   they did: every sign-in (and failed sign-in), page view, config and
@@ -288,3 +290,17 @@ The tests use a fake Mist API and never contact Mist:
 ```bash
 python3 -m unittest discover -s tests
 ```
+
+## Demo server
+
+`tools/demo_server.py` runs the real app against a simulated Mist API with
+fictional orgs. It's useful for trying the UI or taking screenshots, and it
+never contacts Mist:
+
+```bash
+python3 tools/demo_server.py                 # http://127.0.0.1:5031, ~300 licenses
+python3 tools/demo_server.py --licenses 12   # a small set
+```
+
+Sign in as `demo` / `demo-password`. Moves and returns only change the
+simulated data, which is thrown away when you stop it.

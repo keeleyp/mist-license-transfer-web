@@ -196,6 +196,20 @@ class TestListing(AppTestCase):
         self.assertNotIn('value="AM-HIDDEN"', html)       # but no Return button
         self.assertEqual(self.fake.puts(), [])
 
+    def test_tables_have_column_filters(self):
+        self.login()
+        html = self.client.get("/").get_data(as_text=True)
+        self.assertIn("static/tables.js", html)
+        self.assertEqual(len(re.findall(r'<table[^>]*\bfilterable\b', html)), 3)  # licenses, moves, unknown
+        self.assertIn(':licenses"', html)
+        self.assertIn(':moves"', html)
+        self.assertIn('data-filter="select"', html)
+        self.assertIn('data-filter="min"', html)
+        self.assertIn('data-sort="num"', html)
+        js = self.client.get("/static/tables.js")
+        self.assertEqual(js.status_code, 200)
+        js.close()
+
     def test_destination_switch(self):
         self.login()
         self.client.post("/destination", data={"csrf": self.csrf(), "dest": DST2})

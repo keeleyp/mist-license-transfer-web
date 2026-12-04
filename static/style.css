@@ -61,3 +61,16 @@ button.primary { background: var(--accent); border-color: var(--accent); color: 
 button.danger { background: var(--danger); border-color: var(--danger); color: #fff; }
 button.link { border: 0; background: none; color: var(--accent); padding: 0; }
 .actions { display: flex; gap: 10px; align-items: center; margin-top: 14px; }
+
+/* column filters + sorting (static/tables.js) */
+.filter-bar { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin: 0 0 6px; min-height: 30px; }
+tr.filter-row th { padding: 4px 6px 8px; text-transform: none; letter-spacing: 0; font-weight: normal; }
+tr.filter-row input, tr.filter-row select { width: 100%; min-width: 6.5em; padding: 4px 6px; font-size: 13px; }
+tr.filter-row input[type=number] { width: 100%; min-width: 5.5em; }
+th.sortable { cursor: pointer; user-select: none; }
+th.sortable:hover, th.sortable:focus { color: var(--accent); outline: none; }
+th.sortable::after { content: " \2195"; opacity: .35; }
+th[aria-sort=ascending]::after { content: " \25B2"; opacity: 1; }
+th[aria-sort=descending]::after { content: " \25BC"; opacity: 1; }
+tbody tr[hidden] { display: none; }
+.filter-bar button[hidden] { display: none; }
