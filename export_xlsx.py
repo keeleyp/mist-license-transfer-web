@@ -118,11 +118,14 @@ def build_workbook(*, config_name, source_org_id, source_name, base_url, dest_or
                    sum(v for v in per_org if v)] + per_org)
     last = ws.max_row
     if subs:
+        # Plain numbers, not =SUM/SUBTOTAL formulas: openpyxl can't store a
+        # formula's result, so viewers that don't recalculate (Quick Look,
+        # phone previews, many mail clients) would show every total as 0.
         total_row = last + 1
-        ws.cell(row=total_row, column=1, value="Total").font = TOTAL_FONT
+        ws.cell(row=total_row, column=1, value="Total (all subscriptions)").font = TOTAL_FONT
         for col in [3, 4, 8] + list(range(len(fixed) + 1, len(fixed) + len(orgs) + 1)):
-            letter = get_column_letter(col)
-            ws.cell(row=total_row, column=col, value=f"=SUBTOTAL(109,{letter}2:{letter}{last})").font = TOTAL_FONT
+            values = [ws.cell(row=r, column=col).value or 0 for r in range(2, last + 1)]
+            ws.cell(row=total_row, column=col, value=sum(values)).font = TOTAL_FONT
         ws.auto_filter.ref = f"A1:{get_column_letter(len(fixed) + len(orgs))}{last}"
     for row in ws.iter_rows(min_row=2, max_row=last, min_col=5, max_col=6):
         for cell in row:
@@ -132,7 +135,7 @@ def build_workbook(*, config_name, source_org_id, source_name, base_url, dest_or
             if cell.value:
                 cell.fill = ORG_FILL
     ws.row_dimensions[1].height = 45
-    _widths(ws, [18, 12, 9, 9, 12, 12, 12, 12] + [18] * len(orgs))
+    _widths(ws, [24, 12, 9, 9, 12, 12, 12, 12] + [18] * len(orgs))
 
     # -- Moves --------------------------------------------------------------
     mv = wb.create_sheet("Moves")

@@ -246,7 +246,9 @@ class TestExcelExport(AppTestCase):
         self.assertEqual(by_sub["SUB-ACTIVE"][7:], (10, 6, None, 4))
         self.assertEqual(by_sub["SUB-FUTURE"][6], "Not Started")
         self.assertEqual(by_sub["SUB-FUTURE"][7:], (0, None, None, None))
-        self.assertTrue(str(by_sub["Total"][8]).startswith("=SUBTOTAL(109,I2:"))
+        totals = by_sub["Total (all subscriptions)"]
+        self.assertEqual(totals[2:4], (115, 100))             # plain numbers, readable without recalculation
+        self.assertEqual(totals[7:], (10, 6, 0, 4))
         moves = list(wb["Moves"].values)
         self.assertEqual(len(moves), 3)
         self.assertEqual({m[5] for m in moves[1:]}, {"Dest One", "Unknown (no access)"})

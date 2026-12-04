@@ -195,11 +195,15 @@ Status), then:
 | Moved out (all orgs) | Units of this subscription currently moved to other orgs (Total − Avail). |
 | One column per org | How many units of this subscription are in that org. Your config's destination orgs come first; any other org that has received moves follows, shown as *Unknown org …* if your token can't read its name. Blank means none. |
 
+![Allocations sheet](images/10-excel-allocations.png)
+
 - Unlike the main page, subscriptions with **Avail 0** are included, since
   those are usually the fully allocated ones. Expired subscriptions are
   left out.
-- The bottom row totals each column; it follows Excel's filter, so filter
-  by **Sub type** to see the totals for one type.
+- The bottom row, **Total (all subscriptions)**, totals each number column
+  across every subscription in the sheet. To total just some rows (e.g. one
+  Sub type), filter in Excel and select the column: Excel's status bar shows
+  the sum of the visible cells.
 - The headings have Excel filters and stay in place while you scroll.
 
 **Moves** sheet: every move out, one row each, with the org it went to and
