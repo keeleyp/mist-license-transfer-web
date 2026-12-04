@@ -1,6 +1,7 @@
 """Offline tests: a fake Mist API stands in for requests, so nothing here ever
 reaches Mist. Run with:  python3 -m unittest discover -s tests"""
 
+import io
 import re
 import sys
 import tempfile
@@ -12,6 +13,7 @@ from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
+import openpyxl  # noqa: E402
 import requests  # noqa: E402
 from werkzeug.security import generate_password_hash  # noqa: E402
 
@@ -216,6 +218,45 @@ class TestListing(AppTestCase):
         self.assertIn("move to Dest Two", self.client.get("/").get_data(as_text=True))
         self.client.post("/destination", data={"csrf": self.csrf(), "dest": "not-configured"})
         self.assertIn("move to Dest One", self.client.get("/").get_data(as_text=True))
+
+
+class TestExcelExport(AppTestCase):
+    def download(self):
+        r = self.client.get("/export.xlsx")
+        self.assertEqual(r.status_code, 200)
+        self.assertIn("attachment;", r.headers["Content-Disposition"])
+        self.assertIn("Source-Org-licenses-", r.headers["Content-Disposition"])
+        return openpyxl.load_workbook(io.BytesIO(r.data))
+
+    def test_needs_login(self):
+        self.assertIn("/login", self.client.get("/export.xlsx").headers["Location"])
+
+    def test_allocation_columns_per_org(self):
+        self.login()
+        wb = self.download()
+        self.assertEqual(wb.sheetnames, ["Allocations", "Moves", "About"])
+        rows = list(wb["Allocations"].values)
+        self.assertEqual(rows[0], ("Subscription ID", "Sub type", "Total", "Avail", "Start", "End", "Status",
+                                   "Moved out (all orgs)", "Dest One", "Dest Two", f"Unknown org {HIDDEN}"))
+        by_sub = {r[0]: r for r in rows[1:]}
+        self.assertNotIn("SUB-EXPIRED", by_sub)
+        self.assertIn("SUB-EMPTY", by_sub)                    # Avail 0 still listed in the export
+        self.assertEqual(by_sub["SUB-ACTIVE"][2:4], (100, 90))
+        self.assertEqual(by_sub["SUB-ACTIVE"][6], "Active")
+        self.assertEqual(by_sub["SUB-ACTIVE"][7:], (10, 6, None, 4))
+        self.assertEqual(by_sub["SUB-FUTURE"][6], "Not Started")
+        self.assertEqual(by_sub["SUB-FUTURE"][7:], (0, None, None, None))
+        self.assertTrue(str(by_sub["Total"][8]).startswith("=SUBTOTAL(109,I2:"))
+        moves = list(wb["Moves"].values)
+        self.assertEqual(len(moves), 3)
+        self.assertEqual({m[5] for m in moves[1:]}, {"Dest One", "Unknown (no access)"})
+        self.assertEqual(self.fake.puts(), [])
+        self.assertIn("downloaded spreadsheet", [e["event"] for e in self.events()])
+
+    def test_source_error_page(self):
+        self.fake.source_status = 401
+        self.login()
+        self.assertEqual(self.client.get("/export.xlsx").status_code, 502)
 
 
 class TestSourceAccessErrors(AppTestCase):

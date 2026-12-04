@@ -19,6 +19,7 @@ import configparser
 import getpass
 import logging
 import logging.handlers
+import re
 import secrets
 import sys
 import threading
@@ -26,13 +27,14 @@ import time
 from datetime import datetime, timedelta
 from pathlib import Path
 
-from flask import Flask, abort, flash, redirect, render_template, request, session, url_for
+from flask import Flask, Response, abort, flash, redirect, render_template, request, session, url_for
 from werkzeug.security import check_password_hash, generate_password_hash
 
+import export_xlsx
 import license_core as core
 from license_core import TransferError
 
-__version__ = "1.2.0"
+__version__ = "1.3.0"
 
 BASE_DIR = Path(__file__).resolve().parent
 DEFAULT_WEB_CONF = BASE_DIR / "web.conf"
@@ -478,6 +480,30 @@ def create_app(web_conf: dict, force_dry_run: bool = False, config_folder: Path 
         nothing = not state["licenses"] and not state["known_amendments"] and not state["unknown_amendments"]
         return render_template("index.html", cfg=cfg, s=state, nothing=nothing,
                                no_data=not state["licenses_raw"])
+
+    # -- Excel export (read-only) ----------------------------------------------
+
+    @app.get("/export.xlsx")
+    def export():
+        user = current_user()
+        cfg = current_config(user)
+        if cfg is None:
+            return redirect(url_for("configs"))
+        try:
+            state = load_state(user, cfg)
+        except TransferError as e:
+            activity("error", config=cfg["name"], message=str(e).splitlines()[0])
+            return render_template("error.html", message=str(e), config_error=True), 502
+        amendments = state["known_amendments"] + state["unknown_amendments"]
+        data = export_xlsx.build_workbook(
+            config_name=cfg["name"], source_org_id=cfg["source_org_id"], source_name=state["source_name"],
+            base_url=cfg["base_url"], dest_org_ids=cfg["dest_org_ids"], licenses_data=state["licenses_raw"],
+            amendments=amendments, names=state["names"], user=session.get("user"))
+        slug = re.sub(r"[^A-Za-z0-9]+", "-", state["source_name"] or "licenses").strip("-") or "licenses"
+        filename = f"{slug}-licenses-{datetime.now():%Y%m%d-%H%M}.xlsx"
+        activity("downloaded spreadsheet", config=cfg["name"], file=filename)
+        return Response(data, headers={"Content-Disposition": f'attachment; filename="{filename}"'},
+                        mimetype="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
 
     # -- move -------------------------------------------------------------
 

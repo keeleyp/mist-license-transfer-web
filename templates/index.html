@@ -38,6 +38,8 @@
   </div>
 </section>
 
+<p class="right top-actions"><a class="button" href="{{ url_for('export') }}" title="Every unexpired subscription, with a column per org showing how many units have been moved there">Download Excel</a></p>
+
 {% if nothing %}
 <section class="card">
   {% if no_data %}
@@ -167,6 +169,6 @@
   {% endif %}
 </section>
 {% endif %}
-<p class="right"><a href="{{ url_for('index') }}">Refresh</a></p>
+<p class="right"><a href="{{ url_for('export') }}">Download Excel</a> &middot; <a href="{{ url_for('index') }}">Refresh</a></p>
 <script src="{{ url_for('static', filename='tables.js') }}"></script>
 {% endblock %}

@@ -14,6 +14,9 @@ and be used from any browser on your network.
   previous move. Both go through a confirmation page first.
 - Filter and sort each column of the license and move tables, so a list of
   a few hundred subscriptions stays easy to work with.
+- **Download Excel**: a spreadsheet with one row per subscription (the
+  table's columns) and a column per org showing how many units of each
+  subscription have been moved there.
 - Dry-run mode walks through the same steps but never changes anything.
 - An activity log records who signed in, from which IP address, and what
   they did: every sign-in (and failed sign-in), page view, config and
@@ -142,6 +145,7 @@ details. Fields are separated by tabs. For example:
 | `sign-in blocked` | A sign-in attempt while that user name is locked out from that address |
 | `chose config` / `config refused` | A config picked, or one the user isn't assigned to |
 | `viewed licenses` | The main page loaded (or refreshed) |
+| `downloaded spreadsheet` | **Download Excel** used (`file=` the name it was saved as) |
 | `chose destination` | The destination drop-down changed |
 | `dry-run on` / `dry-run off (live)` | The Mode switch |
 | `move confirmation opened` / `return confirmation opened` | A confirmation page shown (nothing changed yet) |

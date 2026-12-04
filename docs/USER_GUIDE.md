@@ -16,8 +16,9 @@ covered in the [README](../README.md).
 4. [Moving licenses to another org](#4-moving-licenses-to-another-org)
 5. [Returning a previous move](#5-returning-a-previous-move)
 6. [Dry-run mode](#6-dry-run-mode)
-7. [When something goes wrong](#7-when-something-goes-wrong)
-8. [Quick reference](#8-quick-reference)
+7. [Downloading a spreadsheet](#7-downloading-a-spreadsheet)
+8. [When something goes wrong](#8-when-something-goes-wrong)
+9. [Quick reference](#9-quick-reference)
 
 ---
 
@@ -179,7 +180,33 @@ If the Mode panel says **Dry-run — fixed for this login**, your account (or
 the whole app) is set to dry-run only by the admin and can't be switched
 to live.
 
-## 7. When something goes wrong
+## 7. Downloading a spreadsheet
+
+Click **Download Excel** (above the license table, or next to **Refresh**
+at the bottom) to save an `.xlsx` workbook of the source org, read fresh
+from Mist. It doesn't change anything.
+
+**Allocations** sheet: one row per subscription, with the same columns as
+the main table (Subscription ID, Sub type, Total, Avail, Start, End,
+Status), then:
+
+| Column | Meaning |
+|---|---|
+| Moved out (all orgs) | Units of this subscription currently moved to other orgs (Total − Avail). |
+| One column per org | How many units of this subscription are in that org. Your config's destination orgs come first; any other org that has received moves follows, shown as *Unknown org …* if your token can't read its name. Blank means none. |
+
+- Unlike the main page, subscriptions with **Avail 0** are included, since
+  those are usually the fully allocated ones. Expired subscriptions are
+  left out.
+- The bottom row totals each column; it follows Excel's filter, so filter
+  by **Sub type** to see the totals for one type.
+- The headings have Excel filters and stay in place while you scroll.
+
+**Moves** sheet: every move out, one row each, with the org it went to and
+its amendment ID. **About** sheet: which org and config the workbook came
+from, when, and who downloaded it.
+
+## 8. When something goes wrong
 
 **The page says "Can't continue"** — the app couldn't read the source org,
 so it stops before showing anything:
@@ -204,7 +231,7 @@ from the main page.
 **Wrong password / locked out** — after five failed attempts, wait 15
 minutes. If you've forgotten your password, ask the admin to set a new one.
 
-## 8. Quick reference
+## 9. Quick reference
 
 | I want to… | Do this |
 |---|---|
@@ -214,10 +241,11 @@ minutes. If you've forgotten your password, ask the admin to set a new one.
 | Use a different set of orgs | **Change config** (top bar) |
 | See the latest from Mist | **Refresh** or reload the page |
 | Find a subscription in a long list | Type in the filter boxes under the column headings |
+| See which org has how many of each subscription | **Download Excel** |
 | Finish | **Sign out** |
 
 The app keeps an activity log that the admin can check on the server. It
 records your user name and IP address each time you sign in or out, view
-the licenses, change config, destination or mode, open, cancel or confirm a
+the licenses, download a spreadsheet, change config, destination or mode, open, cancel or confirm a
 move or return (including dry-runs and failures), and every failed sign-in
 attempt. Passwords are never recorded.

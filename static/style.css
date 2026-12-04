@@ -74,3 +74,4 @@ th[aria-sort=ascending]::after { content: " \25B2"; opacity: 1; }
 th[aria-sort=descending]::after { content: " \25BC"; opacity: 1; }
 tbody tr[hidden] { display: none; }
 .filter-bar button[hidden] { display: none; }
+.top-actions { margin: 0 0 10px; }
